@@ -1,0 +1,1 @@
+{"name":"bmw-motion","version":"2.0.0","private":true,"type":"module","scripts":{"test":"node scripts/check.mjs","seed":"node scripts/generate-seed.mjs","start":"node scripts/server.mjs"}}
