@@ -1,2 +1,2 @@
-// Only use Supabase's public publishable (or legacy anon) key here. Never a secret or service-role key.
-window.BMW_CONFIG = { supabaseUrl: '', supabaseKey: '' };
+// Public Supabase client credentials; only the publishable key is exposed. RLS allows read-only catalog access.
+window.BMW_CONFIG = {"supabaseUrl":"https://axrjigzxptnkyapoxskj.supabase.co","supabaseKey":"sb_publishable_1xG9YTWH3WFvpqhKNfPYug_QfeBgorm"};
