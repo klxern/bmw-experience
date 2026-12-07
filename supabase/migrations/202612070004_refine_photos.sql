@@ -1,0 +1,3 @@
+update public.bmw_models set image='model-i3-front.jpg',photo_credit='Tokumeigakarinoaoshima · CC0',photo_source='https://commons.wikimedia.org/wiki/File:The_frontview_of_BMW_i3.JPG' where slug='i3';
+update public.bmw_models set image='model-2-gran-coupe-front.jpg',photo_credit='Tokumeigakarinoaoshima · CC BY-SA 4.0',photo_source='https://commons.wikimedia.org/wiki/File:BMW_218i_Gran_Coup%C3%A9_(F44)_front.jpg' where slug='2-gran-coupe';
+update public.bmw_models set image='model-m5-front.jpg',photo_credit='Alexander-93 · CC BY-SA 4.0',photo_source='https://commons.wikimedia.org/wiki/File:BMW_M5_(G90)_Auto_Zuerich_2024_DSC_6964.jpg' where slug='m5';

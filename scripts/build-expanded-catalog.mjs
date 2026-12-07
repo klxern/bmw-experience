@@ -1,0 +1,19 @@
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+const exec=promisify(execFile), home=new URL('../',import.meta.url), filepath=s=>new URL(s,home);
+const input=JSON.parse(readFileSync(filepath('scripts/expansion-input.json'),'utf8'));
+const selections=JSON.parse(readFileSync(filepath('scripts/photo-selection.json'),'utf8'));
+const cachePath=filepath('scripts/image-metadata.json');
+let metadata=existsSync(cachePath)?JSON.parse(readFileSync(cachePath,'utf8')):{};
+const strip=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ').trim();
+const entries=Object.entries(selections);
+for(let i=0;i<entries.length;i+=12){const batch=entries.slice(i,i+12).filter(([slug])=>!metadata[slug]);if(!batch.length)continue;try{const {stdout}=await exec('curl',['-fsSL','--max-time','45','--retry','1','--get','https://commons.wikimedia.org/w/api.php','--data-urlencode','action=query','--data-urlencode','format=json','--data-urlencode','prop=imageinfo','--data-urlencode','iiprop=url|extmetadata','--data-urlencode','iiurlwidth=960','--data-urlencode',`titles=${batch.map(x=>x[1]).join('|')}`],{maxBuffer:10*1024*1024});const body=JSON.parse(stdout);for(const p of Object.values(body.query.pages)){let found=batch.find(([,name])=>name===p.title);if(!found||!p.imageinfo?.[0])continue;const image=p.imageinfo[0];const lic=image.extmetadata?.LicenseShortName?.value;const author=strip(image.extmetadata?.Artist?.value);if(!/^(CC BY|CC0|Public domain)/i.test(lic||'')||!author)continue;metadata[found[0]]={url:image.thumburl||image.url,title:p.title,license:lic,author,source:image.descriptionurl};}}catch(e){console.warn('Metadata fetch batch failed',i,e.code);}}
+writeFileSync(cachePath,JSON.stringify(metadata,null,2));
+let pos=0;const additions=[];
+async function download(){for(;;){const i=pos++;if(i>=input.length)return;const [slug,name,series,category,generation,body,powertrain,drive,query,description]=input[i];const m=metadata[slug];if(!m){console.warn('Missing verified metadata',slug);continue;}const filename=`model-${slug}.jpg`, path=filepath(`frontend/assets/photos/${filename}`);try{if(!existsSync(path)){await exec('curl',['-fLsS','--max-time','40','--retry','1',m.url,'-o',path.pathname]);}const bytes=readFileSync(path);if(bytes[0]!==255||bytes[1]!==216)throw Error('Not a JPEG');additions[i]={slug,name,series,category,generation,body,powertrain,drive,image:filename,tagline:`${series} · ${generation}`,description,photo_credit:`${m.author} · ${m.license}`,photo_source:m.source||`https://commons.wikimedia.org/wiki/${encodeURIComponent(m.title.replace(/ /g,'_'))}`,sort_order:8+i};console.log('Ready',slug);}catch(e){console.warn('Photo unavailable',slug,e.message.slice(0,120));}}}
+await Promise.all(Array.from({length:5},download));
+const catalog=JSON.parse(readFileSync(filepath('frontend/catalog.json'),'utf8'));const base=catalog.models.filter(m=>m.sort_order<8);const newModels=additions.filter(Boolean);catalog.models=[...base,...newModels];writeFileSync(filepath('frontend/catalog.json'),JSON.stringify(catalog,null,2)+'\n');
+const literal=v=>typeof v==='number'?String(v):`'${String(v).replace(/'/g,"''")}'`;
+if(newModels.length){const fields=Object.keys(newModels[0]);writeFileSync(filepath('supabase/migrations/202612070003_expand_catalog.sql'),`-- Expanded photo-backed BMW model catalog.\ninsert into public.bmw_models (${fields.join(', ')}) values\n${newModels.map(row=>`(${fields.map(k=>literal(row[k])).join(', ')})`).join(',\n')}\non conflict (slug) do update set ${fields.filter(k=>k!=='slug').map(k=>`${k}=excluded.${k}`).join(', ')};\n`);}
+console.log('Catalog now contains',catalog.models.length,'models; missing',input.filter((_,i)=>!additions[i]).map(row=>row[0]));

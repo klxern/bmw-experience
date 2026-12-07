@@ -2,6 +2,8 @@
 
 A redesigned, responsive, independent BMW enthusiast website featuring real photography, a cinematic carousel, blur/glass effects, scroll reveals, model catalog, individual model pages, comparison, heritage timeline, engineering content, and a local saved-model garage.
 
+The expanded catalog covers 44 representative BMW vehicles: numbered series 1–8, BMW X, BMW M, BMW i, Z Series, and selected historical icons. It is not a registry of every trim and market variant. The language switcher supports English, Simplified Chinese, Russian, Kazakh, Kyrgyz, Korean, Japanese, German, French, Spanish, Ukrainian, and Polish. Model names retain their BMW nomenclature.
+
 ## Architecture
 
 - **GitHub Pages:** `frontend/` (vanilla HTML/CSS/JavaScript and locally stored licensed photographs).
@@ -10,7 +12,7 @@ A redesigned, responsive, independent BMW enthusiast website featuring real phot
 
 ## Deploy
 
-1. Apply both SQL migration files under `supabase/migrations/` in order to a Supabase project.
+1. Apply all SQL migration files under `supabase/migrations/` in order to a Supabase project.
 2. Set the GitHub Actions repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (public publishable/anon key only). Do not use a service-role or secret key. Alternatively, set them in `frontend/config.js`.
 3. Enable GitHub Pages using the GitHub Actions source in the repository settings.
 4. Push to `main`, or manually run **Deploy BMW Motion** from Actions. The deployed website will display `Live Supabase database` in its footer when the database responds.
